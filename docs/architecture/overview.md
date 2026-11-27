@@ -51,5 +51,30 @@ This is a starting model. Confirm constraints, relationships, indexes, and migra
 - The frontend contains only public configuration. Server secrets remain in backend environment variables.
 - Supabase service-role credentials must never be committed or sent to the browser.
 
+## Implemented backend foundation (BE-001)
+
+```text
+backend/
+  FslQuiz.slnx
+  src/FslQuiz.Api/          # ASP.NET Core minimal API, net10.0
+    Program.cs
+    Endpoints/HealthEndpoints.cs
+    appsettings.json        # placeholder config only
+  tests/FslQuiz.Api.Tests/  # xUnit + WebApplicationFactory
+```
+
+- `GET /health` returns `{"status":"Healthy","service":"FslQuiz.Api"}` as `application/json`.
+- Configuration placeholders exist for the future database and auth work: `ConnectionStrings:DefaultConnection`, `Supabase:Url`, `Supabase:JwtIssuer`, `Supabase:JwtAudience`. They are empty; no connection is opened at startup.
+- EF Core, entities, migrations, authentication middleware, and quiz domain features are not implemented yet.
+- Details: [BE-001](../tasks/BE-001-backend-foundation.md) and [ADR-002](../decisions/ADR-002-backend-foundation.md).
+
+## Persistence foundation (BE-002)
+
+- `AppDbContext` contains `Profile`, `Quiz`, `Question`, `Option`, `Attempt`, `AttemptAnswer`, and `Notification` entity sets.
+- Per-entity configurations define keys, required lengths, explicit relationships/delete behavior, enum string storage, and indexes.
+- `AddPersistence` registers Npgsql with `ConnectionStrings:DefaultConnection` and a non-connecting local placeholder until a real string is configured.
+- An initial EF migration and idempotent Supabase SQL script are available without applying to a live database.
+- Model/schema tests inspect the EF metadata and generated create script without opening PostgreSQL.
+
 ## Architecture status
-Initial baseline for environment setup. Any material change must be discussed with the user and recorded in a decision record.
+Initial baseline plus the verified backend foundation (BE-001) and EF Core persistence foundation (BE-002). Any material change must be discussed with the user and recorded in a decision record.

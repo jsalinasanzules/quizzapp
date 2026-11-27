@@ -1,0 +1,19 @@
+# Backend build output
+bin/
+obj/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+
+# Test results
+TestResults/
+*.trx
+
+# Local environment / secrets (never commit real values)
+.env
+*.local.json
+appsettings.Local.json
