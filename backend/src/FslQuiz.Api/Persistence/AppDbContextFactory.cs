@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
-using Microsoft.Extensions.Configuration;
 
 namespace FslQuiz.Api.Persistence;
 
@@ -12,7 +11,9 @@ public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
 
         if (string.IsNullOrWhiteSpace(connectionString))
         {
-            connectionString = ServiceCollectionExtensions.PlaceholderConnectionString;
+            throw new InvalidOperationException(
+                "Missing ConnectionStrings__DefaultConnection. Run the Supabase migration helper " +
+                "at backend/scripts/apply-supabase-migrations.sh or set the environment variable.");
         }
 
         var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
