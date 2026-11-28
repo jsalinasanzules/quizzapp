@@ -61,3 +61,9 @@ This file is an append-only log of user prompts and assistant responses for this
 - user_prompt: "entra al repositorio y configura todo, déjame solo poner la clave"
 - assistant_response_summary: "Updated feature-dev Supabase configuration: removed the committed database credential from appsettings.json, corrected Supabase project URL/Auth issuer/audience, changed AppDbContextFactory to require an explicit connection string, added an interactive migration script that prompts for the database password without echoing it, and documented setup/security steps. The password must be rotated because it was committed in Git history; live connectivity/migration was not run."
 - files_affected: "backend/src/FslQuiz.Api/appsettings.json, backend/src/FslQuiz.Api/Persistence/AppDbContextFactory.cs, docs/database/README.md, backend/scripts/apply-supabase-migrations.sh, .chat-history/log.md"
+
+---
+- timestamp: "2026-11-28T02:28:00Z"
+- user_prompt: "revisalos"
+- assistant_response_summary: "Inspected feature-dev API entry point, endpoint definitions, persistence registration, domain entities, and project status. Confirmed that only GET /health is mapped; no quiz listing/detail, attempt creation/submission, scoring, authentication, seed data, or frontend flow exists. The existing Quiz/Question/Option entities are persistence models only. No application code was changed."
+- files_affected: ".chat-history/log.md"
