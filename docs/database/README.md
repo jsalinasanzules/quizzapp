@@ -1,20 +1,46 @@
 # Supabase PostgreSQL Setup
 
-BE-002 adds the initial EF Core schema. The migration and SQL script do not apply themselves; credentials are never stored in this repository.
+The backend connects to Supabase PostgreSQL through Npgsql and EF Core. Database credentials are never stored in tracked configuration files.
 
-## Environment variables
+## Project connection details
 
-Set `ConnectionStrings__DefaultConnection` to a Supabase PostgreSQL connection string:
+The current project configuration uses the Supabase **Session Pooler**:
+
+- Host: `aws-0-us-east-2.pooler.supabase.com`
+- Port: `5432`
+- Database: `postgres`
+- Username: `postgres.gvaqeosjyucphcvbclfv`
+- SSL mode: `Require`
+
+These values are based on the connection details supplied for this project. If Supabase shows different values under **Connect → Session Pooler**, use the dashboard values.
+
+## Apply migrations (recommended)
+
+From the repository root, run:
 
 ```sh
-export ConnectionStrings__DefaultConnection="Host=<host>;Port=5432;Database=postgres;Username=<user>;Password=<password>;SSL Mode=Require;Trust Server Certificate=true"
+bash backend/scripts/apply-supabase-migrations.sh
 ```
 
-The API also reads the existing `Supabase:Url`, `Supabase:JwtIssuer`, and `Supabase:JwtAudience` configuration keys, but these are not used by EF Core yet.
+The script securely prompts for the database password (input is hidden), builds the connection string in memory, and runs the EF Core migration. The password is not written to a file or printed to the terminal.
 
-## Apply with EF Core
+If the .NET EF tool is not installed:
 
-With real credentials available locally:
+```sh
+dotnet tool install --global dotnet-ef
+```
+
+Open a new terminal after installing the global tool if the `dotnet ef` command is not found.
+
+## Manual connection
+
+If you prefer to run EF Core manually, set the environment variable in your current terminal session. Replace only `YOUR_DATABASE_PASSWORD`:
+
+```sh
+export ConnectionStrings__DefaultConnection='Host=aws-0-us-east-2.pooler.supabase.com;Port=5432;Database=postgres;Username=postgres.gvaqeosjyucphcvbclfv;Password=YOUR_DATABASE_PASSWORD;SSL Mode=Require;Trust Server Certificate=true'
+```
+
+Then run:
 
 ```sh
 dotnet ef database update \
@@ -22,9 +48,19 @@ dotnet ef database update \
   --startup-project backend/src/FslQuiz.Api
 ```
 
-Do not run `dotnet ef database update` with the placeholder connection; it will not reach a PostgreSQL server.
+The ADO.NET key-value connection-string format accepts an `@` character in the password. Keep the value inside single quotes in the shell command. Do not use the PostgreSQL URI format here.
 
-## Apply in the Supabase SQL editor
+## Supabase API/Auth settings
+
+The API project configuration contains:
+
+- `Supabase:Url`: the project API URL (`https://<project-ref>.supabase.co`), not a PostgreSQL connection string.
+- `Supabase:JwtIssuer`: the Supabase Auth issuer (`https://<project-ref>.supabase.co/auth/v1`).
+- `Supabase:JwtAudience`: `authenticated`.
+
+These settings are prepared for the upcoming authentication task. They are not used by EF Core to connect to PostgreSQL. The backend does not need a Supabase publishable key or service-role key for its Npgsql database connection.
+
+## Apply in the Supabase SQL Editor instead
 
 1. Open the Supabase project.
 2. Open **SQL Editor**.
@@ -32,4 +68,10 @@ Do not run `dotnet ef database update` with the placeholder connection; it will 
 4. Paste [initial-schema.sql](initial-schema.sql).
 5. Run the script.
 
-The generated script is idempotent and creates the EF migration history table, initial tables, foreign keys, and indexes. A live migration application is intentionally deferred until real credentials and a target project are available.
+The generated script creates the EF migration history table, initial tables, foreign keys, and indexes. Do not run both the SQL script and EF migration against an already initialized database unless you have checked the migration history first.
+
+## Security
+
+- Never commit a real database password, API secret, or service-role key.
+- The password previously committed to `appsettings.json` must be rotated in Supabase. Removing it from the current file does not remove it from earlier Git commits.
+- Keep credentials in a shell environment variable or a secure local secret store.
